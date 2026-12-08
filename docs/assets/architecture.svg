@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1130" viewBox="0 0 1400 1130" role="img" aria-labelledby="title description">
+  <title id="title">Playwright framework: quality assurance architecture</title>
+  <desc id="description">Local commands or GitHub Actions start Playwright checks built from reusable tests, fixtures, data, and page objects. Browser tests check the public Luno Malaysia website; separate API tests check JSONPlaceholder. Playwright produces reports, failure screenshots, traces, and JSON results. JSON results feed the engineering dashboard. Reports are available locally, as CI downloads, or through optional default-branch GitHub Pages publishing. QA leadership, delivery teams, and business stakeholders use the evidence to investigate issues and inform release discussions. Failed tests remain failures, and release approval is a team decision.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#52677c"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #18324b; }
+      .heading { font-size: 24px; font-weight: 700; }
+      .body { font-size: 19px; }
+      .small { font-size: 17px; fill: #52677c; }
+      .stage { font-size: 17px; font-weight: 700; letter-spacing: 1px; }
+      .panel { fill: #ffffff; stroke: #d4dfe8; stroke-width: 1.5; }
+      .flow { fill: none; stroke: #52677c; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1400" height="1130" fill="#f5f8fb"/>
+  <rect x="0" y="0" width="1400" height="8" fill="#007db8"/>
+  <text x="40" y="65" font-size="36" font-weight="700">Quality assurance architecture</text>
+  <text x="40" y="101" font-size="21" fill="#52677c">From repeatable checks to clear evidence for delivery decisions</text>
+
+  <text x="40" y="151" class="stage">1  START &amp; DEFINE</text>
+  <text x="430" y="151" class="stage">2  RUN QUALITY CHECKS</text>
+  <text x="970" y="151" class="stage">3  COLLECT &amp; SHARE EVIDENCE</text>
+
+  <rect x="40" y="177" width="330" height="160" rx="14" class="panel"/>
+  <rect x="40" y="177" width="7" height="160" rx="3" fill="#007db8"/>
+  <text x="64" y="217" class="heading">Start a test run</text>
+  <text x="64" y="255" class="body">Local commands</text>
+  <text x="64" y="284" class="body">or GitHub Actions</text>
+  <text x="64" y="316" class="small">Code changes or manual CI runs</text>
+
+  <rect x="40" y="390" width="330" height="290" rx="14" class="panel"/>
+  <text x="64" y="433" class="heading">Reusable test library</text>
+  <text x="64" y="478" class="body">UI journeys + API scenarios</text>
+  <text x="64" y="517" class="body">Shared fixtures and test data</text>
+  <text x="64" y="556" class="body">Page objects for UI steps</text>
+  <text x="64" y="595" class="body">Smoke and regression tags</text>
+  <text x="64" y="645" class="small">Consistency without duplicate setup</text>
+
+  <path d="M 372 247 H 425" class="flow"/>
+  <path d="M 372 495 H 397 V 310 H 425" class="flow"/>
+
+  <rect x="430" y="177" width="480" height="610" rx="14" fill="#edf5fc" stroke="#bed7ec" stroke-width="1.5"/>
+  <rect x="450" y="197" width="440" height="140" rx="10" class="panel"/>
+  <text x="473" y="237" class="heading">Playwright test runner</text>
+  <text x="473" y="274" class="body">One configuration for UI and API</text>
+  <text x="473" y="308" class="small">Independent tests with isolated contexts</text>
+
+  <path d="M 670 338 V 355 H 555 V 383" class="flow"/>
+  <path d="M 670 355 H 785 V 383" class="flow"/>
+
+  <rect x="450" y="389" width="210" height="305" rx="10" class="panel"/>
+  <text x="468" y="427" class="heading">Browser checks</text>
+  <text x="468" y="465" class="small">Chromium, Firefox,</text>
+  <text x="468" y="490" class="small">and WebKit</text>
+  <text x="468" y="529" font-size="17">Navigation, disclosures</text>
+  <text x="468" y="555" font-size="17">Search, filters, charts</text>
+  <path d="M 555 567 V 595" class="flow"/>
+  <rect x="463" y="602" width="184" height="77" rx="8" fill="#e2f1ec"/>
+  <text x="555" y="633" text-anchor="middle" font-size="19" font-weight="700">Luno Malaysia</text>
+  <text x="555" y="658" text-anchor="middle" class="small">Public website</text>
+
+  <rect x="680" y="389" width="210" height="305" rx="10" class="panel"/>
+  <text x="698" y="427" class="heading">API checks</text>
+  <text x="698" y="465" class="small">Read-only GET requests</text>
+  <text x="698" y="490" class="small">No browser needed</text>
+  <text x="698" y="529" font-size="17">Post data and filtering</text>
+  <text x="698" y="555" font-size="17">Missing-post handling</text>
+  <path d="M 785 567 V 595" class="flow"/>
+  <rect x="693" y="602" width="184" height="77" rx="8" fill="#e2f1ec"/>
+  <text x="785" y="633" text-anchor="middle" font-size="19" font-weight="700">JSONPlaceholder</text>
+  <text x="785" y="658" text-anchor="middle" class="small">Public API</text>
+
+  <text x="670" y="731" text-anchor="middle" class="small">Separate public services; not a connected application.</text>
+  <text x="670" y="759" text-anchor="middle" class="small">Current examples are read-only and need no login.</text>
+
+  <path d="M 912 247 H 965" class="flow"/>
+  <rect x="970" y="177" width="390" height="190" rx="14" class="panel"/>
+  <text x="994" y="218" class="heading">Playwright reports</text>
+  <text x="994" y="258" class="body">Test outcomes and error details</text>
+  <text x="994" y="289" class="body">Failure screenshots and traces</text>
+  <text x="994" y="333" class="small">JSON results feed the dashboard</text>
+
+  <path d="M 1165 369 V 410" class="flow"/>
+  <rect x="970" y="417" width="390" height="190" rx="14" class="panel"/>
+  <rect x="970" y="417" width="7" height="190" rx="3" fill="#007db8"/>
+  <text x="994" y="459" class="heading">Engineering dashboard</text>
+  <text x="994" y="501" class="body">Pass rate and run history</text>
+  <text x="994" y="532" class="body">Project and suite health</text>
+  <text x="994" y="563" class="body">Searchable results and failures</text>
+  <text x="994" y="592" class="small">Links to the detailed Playwright report</text>
+
+  <path d="M 1165 609 V 650" class="flow"/>
+  <rect x="970" y="657" width="390" height="130" rx="14" class="panel"/>
+  <text x="994" y="694" class="heading">Share the evidence</text>
+  <text x="994" y="727" class="body">Local HTML or CI report download</text>
+  <text x="994" y="759" class="small">Optional Pages: default-branch runs only</text>
+
+  <rect x="40" y="813" width="1035" height="44" rx="8" fill="#e8eef5"/>
+  <text x="60" y="841" class="small">Completed test runs can produce dashboards even when tests fail. Reporting never hides failures.</text>
+  <path d="M 1165 789 V 882" class="flow"/>
+
+  <rect x="40" y="889" width="1320" height="166" rx="14" fill="#18324b"/>
+  <text x="64" y="926" font-size="18" font-weight="700" style="fill:#a5d8f0;letter-spacing:1px">4  REVIEW &amp; ACT</text>
+  <line x1="473" y1="942" x2="473" y2="1034" stroke="#476077"/>
+  <line x1="910" y1="942" x2="910" y2="1034" stroke="#476077"/>
+  <text x="64" y="970" font-size="23" font-weight="700" style="fill:#ffffff">QA leadership</text>
+  <text x="64" y="1002" font-size="19" style="fill:#d9e6f1">Assess quality trends and</text>
+  <text x="64" y="1028" font-size="19" style="fill:#d9e6f1">prioritize investigation</text>
+  <text x="500" y="970" font-size="23" font-weight="700" style="fill:#ffffff">Delivery teams</text>
+  <text x="500" y="1002" font-size="19" style="fill:#d9e6f1">Use traces and error details</text>
+  <text x="500" y="1028" font-size="19" style="fill:#d9e6f1">to diagnose failed checks</text>
+  <text x="938" y="970" font-size="23" font-weight="700" style="fill:#ffffff">Business stakeholders</text>
+  <text x="938" y="1002" font-size="19" style="fill:#d9e6f1">Review tested-scope evidence</text>
+  <text x="938" y="1028" font-size="19" style="fill:#d9e6f1">to inform release discussions</text>
+
+  <text x="40" y="1093" font-size="18" fill="#52677c">Scope: functional UI and API examples, not a complete product assurance program. Release approval remains a team decision.</text>
+</svg>

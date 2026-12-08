@@ -16,6 +16,20 @@ No application accounts, secrets, or external reporting services are required.
 - Use the included GitHub Actions workflow to test, generate reports, and optionally
   publish the dashboard to GitHub Pages.
 
+## Architecture overview
+
+![Quality assurance architecture: reusable tests run against separate public UI and API services, produce reports and a dashboard, and support stakeholder review.](docs/assets/architecture.svg)
+
+For presentations: [Download PNG](docs/assets/architecture.png) |
+[Open SVG](docs/assets/architecture.svg).
+
+The framework turns repeatable checks into evidence for QA leadership, delivery
+teams, and business stakeholders. Browser tests check the Luno Malaysia website;
+API tests check the separate JSONPlaceholder service. Reports show the tested
+scope and outcomes, not a guarantee that the entire product is ready for release.
+Failed tests remain failures even when a dashboard is generated. GitHub Pages
+publishing is optional; release approval remains a team decision.
+
 ## Setup
 
 Requires Node.js 24 or newer and npm.
@@ -287,8 +301,7 @@ CI test runs use the same Playwright configuration without depending on VS Code.
 
 ## Scope and future npm packaging
 
-The application-specific tests, data, authentication, password-reset/Mailosaur
-tools, Zephyr publishing, AI exploration, and Allure integration are not included.
+The application-specific tests, data, authentication, Zephyr publishing, AI exploration, and Allure integration are not included.
 The dashboard uses the built-in Playwright JSON reporter and Node.js; only
 Playwright, TypeScript, and Node.js types are development dependencies.
 

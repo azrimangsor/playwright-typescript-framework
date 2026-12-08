@@ -32,9 +32,9 @@ export class BasePage {
    * The cookie banner and the "view our local site?" prompt depend on the
    * visitor's region, so dismiss them whenever they appear instead of waiting.
    */
-  async dismissOverlaysWhenShown(): Promise<void> {
+  dismissOverlaysWhenShown(): void {
     for (const button of [this.acceptCookiesButton, this.stayOnSiteButton]) {
-      await this.page.addLocatorHandler(button, async () => {
+      void this.page.addLocatorHandler(button, async () => {
         await button.click();
       });
     }
