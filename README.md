@@ -199,6 +199,26 @@ Local history lives in the ignored `dashboard/history.json`; retain it between
 runs, or remove it to reset the trend. Regenerating the same run replaces its
 entry rather than duplicating it. Only available history is plotted.
 
+#### AI Summary (optional)
+
+Install the [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli)
+and sign in with `copilot login`. Copilot Free works with automatic model selection,
+subject to its usage allowance. To generate a summary from PowerShell:
+
+```powershell
+$env:DASHBOARD_AI_SUMMARY = '1'
+npm run dashboard
+Remove-Item Env:DASHBOARD_AI_SUMMARY
+```
+
+Only the overall status, counts, and duration are sent to Copilot, not the raw
+report, test names, error messages, or traces. The generated comment describes
+the run and recommends a next step. Review it before sharing and use the copy
+icon to copy the comment. The generated page still works offline. Without the
+opt-in, generation requires no Copilot login. If Copilot generation fails, the
+command reports an error without replacing the existing dashboard. Run again
+without the opt-in to generate the dashboard alone.
+
 ### GitHub Actions
 
 The existing `.github/workflows/playwright.yml` has three independent jobs:

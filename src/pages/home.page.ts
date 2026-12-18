@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './base.page';
 
 export class HomePage extends BasePage {
@@ -20,10 +20,13 @@ export class HomePage extends BasePage {
   }
 
   /** Opens a product from the Individual hover menu in the header. */
-  async openProduct(name: string): Promise<void> {
+  async openProduct(name: string, productPath: RegExp): Promise<void> {
     await this.untilInteractive(async () => {
-      await this.openHeaderMenu('Individual');
-      await this.headerLink(name).click({ timeout: 5_000 });
+      if (!productPath.test(this.page.url())) {
+        await this.openHeaderMenu('Individual');
+        await this.headerLink(name).click();
+      }
+      await expect(this.page).toHaveURL(productPath, { timeout: 5_000 });
     });
   }
 }
