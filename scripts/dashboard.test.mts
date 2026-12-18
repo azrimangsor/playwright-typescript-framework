@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
-  generateDashboard, parseConfig, parseHistory, renderDashboard, summarize, updateHistory,
+  copilotRunFacts, generateDashboard, parseConfig, parseHistory, renderDashboard, summarize, updateHistory,
 } from './dashboard.mts';
 
 const config = parseConfig({
@@ -117,4 +117,23 @@ test('[P2] ZEPHYR-TODO-DASH-005 @regression - writes a reusable dashboard and su
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test('[P2] ZEPHYR-TODO-DASH-006 @regression - sends only aggregate run facts to Copilot', () => {
+  const data = summarize({ ...report(), errors: [{ message: 'Global setup failed' }] }, 'private-id', 'private-label');
+  assert.deepEqual(JSON.parse(copilotRunFacts(data.run)), {
+    status: 'Attention', total: 4, passed: 1, failed: 1, flaky: 1, skipped: 1,
+    runErrors: 1, durationMs: 7500,
+  });
+});
+
+test('[P2] ZEPHYR-TODO-DASH-007 @regression - offers to copy only a generated AI comment', () => {
+  const data = summarize(report());
+  const enabled = renderDashboard(config, data, [data.run], 'Review <failed> tests & rerun.\nCheck the Playwright report.');
+  assert.match(enabled, /<button[^>]+aria-label="Copy AI summary"/);
+  assert.ok(enabled.includes('id="ai-summary-comment">Review &lt;failed&gt; tests &amp; rerun.\nCheck the Playwright report.</p>'));
+
+  const disabled = renderDashboard(config, data, [data.run]);
+  assert.match(disabled, /Not generated for this run/);
+  assert.doesNotMatch(disabled, /<button[^>]+aria-label="Copy AI summary"/);
 });

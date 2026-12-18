@@ -1,4 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { exec, execFile } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rmdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
@@ -188,11 +190,50 @@ function green(run: RunSummary): boolean {
   return run.total > 0 && run.passed === run.total && run.errors === 0;
 }
 
-export function renderDashboard(config: DashboardConfig, data: DashboardData, history: RunSummary[]): string {
+function runHealth(run: RunSummary): string {
+  return green(run) ? 'Green' : run.total === 0 && !run.errors ? 'No tests' : 'Attention';
+}
+
+export function copilotRunFacts(run: RunSummary): string {
+  const { total, passed, failed, flaky, skipped, errors, duration } = run;
+  return JSON.stringify({ status: runHealth(run), total, passed, failed, flaky, skipped, runErrors: errors, durationMs: duration });
+}
+
+async function generateCopilotSummary(run: RunSummary): Promise<string> {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'dashboard-copilot-'));
+  const prompt = 'Write a short plain-text Playwright run comment using only the supplied JSON counts. State the execution status and key outcomes, then recommend one next action. Prioritize run errors, failures, retries that passed, and skipped or missing tests in that order. For a green run suggest continuing the normal workflow. Do not invent causes or details. Return only the comment.';
+  const args = ['--silent', '--no-color', '--no-ask-user', '--no-custom-instructions',
+    '--disable-builtin-mcps', '--available-tools=none', '--sync-session=off', '--prompt', prompt];
+  try {
+    return await new Promise<string>((resolveSummary, reject) => {
+      const options = { cwd, timeout: 90_000, maxBuffer: 64 * 1024, windowsHide: true };
+      const complete = (error: Error | null, stdout: string): void => {
+        const comment = stdout.trim();
+        if (error || !comment) {
+          reject(new Error('Could not generate the AI summary. Check `copilot --version`, `copilot login`, and your Copilot usage allowance.', { cause: error }));
+        } else {
+          resolveSummary(comment);
+        }
+      };
+      // Windows npm installs use a .cmd shim. Only fixed arguments go through the shell.
+      const child = process.platform === 'win32'
+        ? exec(`copilot ${args.slice(0, -1).join(' ')} "${prompt}"`, options, complete)
+        : execFile('copilot', args, options, complete);
+      child.stdin?.on('error', reject);
+      child.stdin?.end(copilotRunFacts(run));
+    });
+  } finally {
+    await rmdir(cwd);
+  }
+}
+
+export function renderDashboard(
+  config: DashboardConfig, data: DashboardData, history: RunSummary[], aiSummary?: string,
+): string {
   const { run, tests } = data;
   const e = escapeHtml;
   const statusLabel = { expected: 'Passed', unexpected: 'Failed', flaky: 'Flaky', skipped: 'Skipped' };
-  const health = green(run) ? 'Green' : run.total === 0 && !run.errors ? 'No tests' : 'Attention';
+  const health = runHealth(run);
   const groups = new Map<string, TestRow[]>();
   const projects = new Map<string, TestRow[]>();
   for (const test of tests) {
@@ -246,6 +287,7 @@ main{max-width:1700px;margin:auto;padding:22px 28px}h1{font-size:23px;margin:0;f
 .good{color:var(--green)}.bad{color:var(--red)}.warn{color:#946200}.section-title{font-size:13px;margin:22px 0 10px}.section-title:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px}
 .quality{display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:14px}.diagnostics{display:grid;grid-template-columns:1fr 2fr;gap:14px}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 .card{background:white;border:1px solid var(--line);padding:17px;min-width:0}.card-footer{border-top:1px solid var(--line);margin:18px -17px -17px;padding:9px 17px;text-align:right;font-size:11px}
+.ai-summary-header{display:flex;justify-content:space-between;align-items:center;gap:12px}.ai-summary-header h2{margin:0}.copy-summary{cursor:pointer;padding:7px}.copy-summary svg{width:16px;height:16px}.ai-comment{white-space:pre-wrap;overflow-wrap:anywhere}
 .chart{width:100%;margin-top:8px}svg{display:block;width:100%;height:auto;max-height:210px}svg text{font:11px system-ui;fill:var(--muted)}.gridline{stroke:var(--line);stroke-dasharray:3 4}
 .project{margin:14px 0}.project-label{display:flex;justify-content:space-between;gap:12px;margin-bottom:5px}.bar{height:9px;display:flex;background:#e8ecf0;border-radius:2px;overflow:hidden}.bar span{min-width:0}.passed{background:var(--green)}.failed{background:var(--red)}.flaky{background:#c78d15}.skipped{background:#9ca8b4}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
@@ -263,6 +305,10 @@ footer{display:flex;justify-content:space-between;gap:16px;margin-top:24px;color
 <main><div class="heading"><div><h1>${e(config.reportTitle)}</h1><small>${e(config.environment)} &middot; Playwright &middot; ${e(run.label)}</small></div>
 <nav class="actions" aria-label="Report actions"><a class="button primary" href="../playwright-report/index.html">Open Playwright report</a><a class="button" href="./history.json" download>Export history</a></nav></div>
 <section class="metrics" aria-label="Run summary">${metrics.map(([name, value, note, color]) => `<div class="metric"><div class="metric-label">${e(name)}</div><div class="value ${color}">${e(value)}</div><small>${e(note)}</small></div>`).join('')}</section>
+<section class="card" aria-labelledby="ai-summary-heading"><div class="ai-summary-header"><h2 id="ai-summary-heading">AI Summary</h2>${aiSummary ? `
+<button type="button" class="button copy-summary" id="copy-ai-summary" aria-label="Copy AI summary" title="Copy AI summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>` : ''}</div>
+${aiSummary ? `<p class="ai-comment" id="ai-summary-comment">${e(aiSummary)}</p><small>Generated by GitHub Copilot. Review before sharing.</small> <small id="copy-ai-status" role="status"></small>` : '<p class="subtle">Not generated for this run. Enable the Copilot summary when generating the dashboard.</p>'}
+</section>
 <h2 class="section-title">Quality overview</h2><section class="quality" aria-label="Quality overview">
 <article class="card"><h2>Pass rate trend <small> &middot; ${history.length} recorded runs</small></h2><div class="chart">${trend}</div><div class="card-footer"><a href="#history">View run history</a></div></article>
 <article class="card"><h2>Execution breakdown</h2>${[...projects].map(([project, rows]) => `<div class="project"><div class="project-label"><span>${e(project)}</span><small>${rows.length} tests</small></div><div class="bar" role="img" aria-label="${e(project)}: ${rows.filter(test => test.status === 'expected').length} passed, ${rows.filter(test => test.status === 'unexpected').length} failed, ${rows.filter(test => test.status === 'flaky').length} flaky, ${rows.filter(test => test.status === 'skipped').length} skipped">${(['expected', 'unexpected', 'flaky', 'skipped'] as const).map(status => `<span class="${statusLabel[status].toLowerCase()}" style="width:${rows.filter(test => test.status === status).length / rows.length * 100}%"></span>`).join('')}</div></div>`).join('') || '<p class="subtle">No project results.</p>'}
@@ -293,6 +339,22 @@ function filterTests() {
 }
 search.addEventListener('input', filterTests);
 status.addEventListener('change', filterTests);
+document.getElementById('copy-ai-summary')?.addEventListener('click', async () => {
+  const comment = document.getElementById('ai-summary-comment');
+  const feedback = document.getElementById('copy-ai-status');
+  feedback.textContent = '';
+  try {
+    await navigator.clipboard.writeText(comment.textContent);
+    feedback.textContent = 'AI summary copied.';
+  } catch {
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(comment);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    feedback.textContent = 'Automatic copy unavailable. Copy the selected text manually.';
+  }
+});
 </script></body></html>`;
 }
 
@@ -321,8 +383,9 @@ export async function generateDashboard(
   const data = summarize(report, id, label);
   const historyPath = resolve(outputDir, 'history.json');
   const history = updateHistory(await readHistory(historyPath), data.run, config.historyLimit);
+  const aiSummary = process.env.DASHBOARD_AI_SUMMARY === '1' ? await generateCopilotSummary(data.run) : undefined;
   await mkdir(resolve(outputDir), { recursive: true });
-  await writeFile(resolve(outputDir, 'index.html'), renderDashboard(config, data, history), 'utf8');
+  await writeFile(resolve(outputDir, 'index.html'), renderDashboard(config, data, history, aiSummary), 'utf8');
   await writeFile(historyPath, JSON.stringify(history, null, 2) + '\n', 'utf8');
   console.log(`Dashboard generated: ${resolve(outputDir, 'index.html')}`);
 }
