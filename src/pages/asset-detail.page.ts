@@ -16,7 +16,7 @@ export class AssetDetailPage extends BasePage {
   }
 
   heading(assetName: string): Locator {
-    return this.page.getByRole('heading', { name: assetName, exact: true, level: 4 });
+    return this.page.getByRole('heading', { name: `${assetName} market price`, exact: true });
   }
 
   timeframe(name: string): Locator {

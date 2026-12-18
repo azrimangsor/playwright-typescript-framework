@@ -13,7 +13,7 @@ test.describe('Luno home page', () => {
     test('[P1] ZEPHYR-TODO-LUNO-UI-001 - opens Buy and sell crypto from the Individual menu', {
       tag: ['@smoke', '@regression'],
     }, async ({ page, pageManager, testData }) => {
-      await pageManager.homePage.openProduct(testData.luno.product);
+      await pageManager.homePage.openProduct(testData.luno.product, testData.luno.buyCryptoPath);
 
       await expect(page).toHaveURL(testData.luno.buyCryptoPath);
     });
